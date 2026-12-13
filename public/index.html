@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian · Market chart</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 36 32"><path fill="currentColor" stroke="none" d="M0 27 11 5h7L7 27zm11 0L22 5h7L18 27zm11 0 7-14 7 14z"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-6 10q-1 2 2 2h12q3 0 2-2l-6-10V3M8 14h8"/></symbol>
+  <symbol id="ray" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><path d="M9 12h3m3 0h2m3-8v16"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="m5 19 5-5m0 0-4-4 5-1 5-5 4 4-5 5-1 5z"/></symbol>
+  <symbol id="ruler" viewBox="0 0 24 24"><path d="M4 6h16v12H4zM8 6v5m4-5v3m4-3v5"/></symbol>
+  <symbol id="bezel" viewBox="0 0 24 24"><path d="M4 4h16M4 20h16M8 10l4-3 4 3m-8 4 4 3 4-3"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="bars" viewBox="0 0 24 24"><path d="M6 3v3m0 9v4m6-16v6m0 9v3m6-19v2m0 8v5M4 6h4v9H4zm6 3h4v9h-4zm6-5h4v8h-4z"/></symbol>
+  <symbol id="tail" viewBox="0 0 24 24"><path d="m6 6 6 6-6 6m11-12v12"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+</svg>
+<header>
+  <a href="/" class="brand"><svg><use href="#mark"/></svg>Meridian</a>
+  <nav><a href="/" aria-current="page">Chart</a><a href="/bench">Benchmark</a><a href="/embed">Embed</a><a href="/harness">Harness</a></nav>
+  <div class="spacer"></div>
+  <button id="stream" title="Reconnect to Twelve Data"><i></i><span>Connecting</span></button>
+  <button id="harness" class="outline"><svg><use href="#bolt"/></svg>Chaos</button>
+</header>
+<main class="terminal">
+  <section class="quote">
+    <div class="pair">
+      <span id="coin">₿</span>
+      <div><label for="symbol" id="pairname">Bitcoin / US Dollar</label>
+      <div class="select"><select id="symbol" aria-label="Trading pair"><option>BTC/USD</option><option>ETH/USD</option></select></div></div>
+    </div>
+    <div class="ticker"><strong id="price">—</strong><span id="change">24h</span></div>
+    <div class="spacer"></div>
+    <div class="stat"><span>24h high</span><b id="high">—</b></div>
+    <div class="stat"><span>24h low</span><b id="low">—</b></div>
+    <div class="stat range"><span>24h range</span><div class="meter"><div id="meter"></div></div></div>
+  </section>
+  <section class="panel" id="panel">
+    <div class="toolbar">
+      <div id="frames" class="group"><svg><use href="#bars"/></svg>
+        <button aria-pressed="true">1m</button><button>5m</button><button>15m</button><button>1h</button>
+      </div>
+      <div class="group tools">
+        <button data-feature="ray" title="Price Memory Ray · Hover to find the last candle that traded here"><svg><use href="#ray"/></svg>Memory ray</button>
+        <button data-feature="pin" title="Chrono-Pin · Click a candle, then switch timeframe"><svg><use href="#pin"/></svg>Chrono-Pin</button>
+        <button data-feature="caliper" title="True-scale caliper · Measure the pixel height of one median true range"><svg><use href="#ruler"/></svg>Caliper</button>
+        <button data-feature="bezel" title="Perimeter bezel · Track off-screen levels"><svg><use href="#bezel"/></svg>Bezel</button>
+      </div>
+      <div class="spacer"></div>
+      <button id="scale" title="Invariant-ATR Lock · Fix one ATR to 14 pixels" aria-pressed="false"><svg><use href="#lock"/></svg>ATR lock</button>
+      <button id="full" aria-label="Toggle expanded chart" title="Expand chart"><svg><use href="#expand"/></svg></button>
+    </div>
+    <div id="chart"></div>
+    <div class="statusline">
+      <span id="summary"></span><span class="divider"></span>
+      <span id="pinstatus">No pin</span>
+      <div class="spacer"></div>
+      <div class="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button></div>
+      <button id="latest" title="Clear pin and return to the last candle"><svg><use href="#tail"/></svg><span id="latestText">Latest</span></button>
+    </div>
+  </section>
+  <footer>
+    <div class="tips"><span><kbd>Drag</kbd> Pan</span><span><kbd>Scroll</kbd> Zoom</span><span><kbd>Click</kbd> Pin</span><span><kbd>Alt</kbd> + click to pin ray hit</span><span><kbd>Shift</kbd> + click to mark a level</span></div>
+    <div class="touch">Pinch to zoom · Hold to inspect · Tap to pin</div>
+    <div class="spacer"></div><span id="provider">Twelve Data</span><time id="clock"></time>
+  </footer>
+</main>
+<dialog id="drawer">
+  <div class="drawer-head"><svg><use href="#bolt"/></svg><h2>Chaos &amp; harness</h2><button id="close" aria-label="Close">×</button></div>
+  <p>Run a controlled scenario on this chart. Restore the stream to leave a simulation.</p>
+  <div id="scenarios">
+    <button data-run="gap">Disconnect + gap + backfill</button>
+    <button data-run="dup">Duplicate tick burst</button>
+    <button data-run="storm">Out-of-order tick storm</button>
+    <button data-run="stress">100k-bar stress load</button>
+    <button data-run="mount">Destroy + remount</button>
+  </div>
+  <pre id="log" aria-live="polite">Ready</pre>
+  <button id="restore" class="primary">Restore stream</button>
+</dialog>
+<script type="module" src="/demo.js"></script>
+</body></html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API harness · Meridian</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <a href="/" class="brand"><svg viewBox="0 0 36 32"><path fill="currentColor" stroke="none" d="M0 27 11 5h7L7 27zm11 0L22 5h7L18 27zm11 0 7-14 7 14z"/></svg>Meridian</a>
+  <nav><a href="/">Chart</a><a href="/bench">Benchmark</a><a href="/embed">Embed</a><a href="/harness" aria-current="page">Harness</a></nav>
+</header>
+<main class="page qa">
+  <div class="actions">
+    <section><h1>Public API harness</h1><p>Eight checks against the shipped chart bundle. Keep this tab visible during the run.</p></section>
+    <div class="spacer"></div>
+    <button class="primary" id="run">Run all checks</button>
+  </div>
+  <div class="actions qa-banner">
+    <strong id="banner" role="status">Ready</strong>
+    <progress id="progress" value="0" max="8" aria-label="Checks finished"></progress>
+    <span id="elapsed">0 / 8</span>
+  </div>
+  <div class="qa-layout">
+    <ol id="checks"></ol>
+    <section class="qa-stage">
+      <div class="actions"><h2 id="phase">Test conditions</h2><span class="spacer"></span><code>ESM</code></div>
+      <div id="sandbox" hidden></div>
+      <div id="report">
+        <p id="note">The harness creates a fresh chart for each check and destroys it before the next one. It uses deterministic fixtures without a provider connection.</p>
+        <dl>
+          <div><dt>Lifecycle iterations</dt><dd id="cycles">—</dd></div>
+          <div><dt>Residual resources</dt><dd id="residual">—</dd></div>
+          <div><dt>Pan speed</dt><dd id="fps">—</dd></div>
+          <div><dt>95th percentile frame</dt><dd id="p95">—</dd></div>
+        </dl>
+      </div>
+      <div class="description">Synthetic inputs · Local browser metrics</div>
+    </section>
+  </div>
+  <details><summary>What counts as a pass?</summary>
+    <p>Each lifecycle must release all reported resources and host children, including pending touch and animation work. The stream, precision, ray, gestures and pin checks require exact expected results.</p>
+    <p>The pan check tracks 60 successive frames across 100,000 bars with 2,000 in view. It requires at least 30 FPS and a 95th percentile frame interval of at most 50 ms. Power saving and background tabs affect results.</p>
+    <p>The hygiene check inspects direct data properties on the chart, DOM nodes and window for exposed numeric or candle arrays. The resource and visibility checks do not measure retained heap.</p>
+  </details>
+</main>
+<script type="module" src="/harness.js"></script>
+</body></html>

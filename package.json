@@ -1,0 +1,19 @@
+{
+  "name": "meridian-chart",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "exports": { ".": { "types": "./dist/web/index.d.ts", "import": "./dist/chart.esm.js" } },
+  "scripts": {
+    "typecheck:core": "tsc -p tsconfig.core.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "npm run build && npm test && tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution Bundler tests/consumer.ts && node scripts/check-build.mjs",
+    "bench:core": "node scripts/bench-core.mjs",
+    "build": "npm run typecheck:core && tsc && node scripts/build.mjs",
+    "start": "node server.mjs",
+    "dev": "npm run build && npm start"
+  },
+  "devDependencies": { "typescript": "5.9.3", "esbuild": "0.25.12" },
+  "dependencies": { "ws": "^8.18.3" }
+}

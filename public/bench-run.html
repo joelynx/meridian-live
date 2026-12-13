@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Isolated chart run</title><link rel="icon" href="data:,">
+<style>body{margin:0;background:#10141d;color:#dbe3f2}#test{width:100vw;height:100vh}</style>
+</head>
+<body><div id="test"></div>
+<script type="module">
+import { run } from '/bench-run.js'
+const urls={
+  meridian:'/dist/chart.esm.js',
+  lightweight:'https://cdn.jsdelivr.net/npm/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js',
+  uplot:'https://cdn.jsdelivr.net/npm/uplot@1.6.31/dist/uPlot.iife.min.js'
+}
+function send(message){parent.postMessage(message,location.origin)}
+async function begin({data,source,origin}) {
+  if(source!==parent || origin!==location.origin || !Object.hasOwn(urls,data?.engine)) return
+  removeEventListener('message',begin)
+  const name=data.engine, url=urls[name]
+  let loaded=false
+  try {
+    const response=await fetch(url,{signal:AbortSignal.timeout(8000)})
+    if(!response.ok) throw new Error()
+    const bytes=(await response.arrayBuffer()).byteLength
+    if(name==='uplot') {
+      const link=document.createElement('link')
+      link.rel='stylesheet'
+      link.href='https://cdn.jsdelivr.net/npm/uplot@1.6.31/dist/uPlot.min.css'
+      await new Promise((ok,fail)=>{link.onload=ok;link.onerror=fail;document.head.append(link)})
+    }
+    if(name!=='meridian'){
+      const script=document.createElement('script')
+      script.src=url
+      await new Promise((ok,fail)=>{script.onload=ok;script.onerror=fail;document.head.append(script)})
+    }
+    loaded=true
+    const create=name==='meridian'?(await import(url)).createChart:null
+    send({result:await run(name,create,bytes,data.bars,progress=>send({progress}))})
+  } catch {send({result:!loaded && name!=='meridian'?'CDN unavailable':'Renderer failed'})}
+}
+addEventListener('message',begin)
+send({ready:true})
+</script></body></html>

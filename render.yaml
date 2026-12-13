@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: meridian-live
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/history?symbol=BTC/USD&interval=1min&outputsize=1&replay=1
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: TWELVE_DATA_API_KEY
+        sync: false

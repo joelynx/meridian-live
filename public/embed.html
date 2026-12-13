@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embed · Meridian</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/styles.css">
+<script>if(location.search==='?frame') document.documentElement.className='embedded'</script>
+</head>
+<body>
+<header><a href="/" class="brand"><svg viewBox="0 0 36 32"><path fill="currentColor" stroke="none" d="M0 27 11 5h7L7 27zm11 0L22 5h7L18 27zm11 0 7-14 7 14z"/></svg>Meridian</a>
+<nav><a href="/">Chart</a><a href="/bench">Benchmark</a><a href="/embed" aria-current="page">Embed</a><a href="/harness">Harness</a></nav></header>
+<main class="page">
+  <section class="intro"><h1>One bundle, two contexts</h1><p>Each view owns its chart and stream. Pan one to check that the other stays in place.</p></section>
+  <div class="examples">
+    <section class="example">
+      <div class="actions"><h2 id="pair">BTC/USD</h2><span id="source"></span><div class="spacer"></div><button class="outline" id="toggle">Destroy</button></div>
+      <div id="host"></div>
+      <div class="description">Vanilla JavaScript <code>&lt;script&gt;</code></div>
+    </section>
+    <section id="nested" class="example"><div class="description">Embedded document <code>&lt;iframe&gt;</code></div></section>
+  </div>
+</main>
+<script id="meridian-bundle" src="/dist/chart.iife.js"></script>
+<script src="/embed.js"></script>
+</body></html>

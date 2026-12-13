@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark · Meridian</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header><a href="/" class="brand"><svg viewBox="0 0 36 32"><path fill="currentColor" stroke="none" d="M0 27 11 5h7L7 27zm11 0L22 5h7L18 27zm11 0 7-14 7 14z"/></svg>Meridian</a>
+<nav><a href="/">Chart</a><a href="/bench" aria-current="page">Benchmark</a><a href="/embed">Embed</a><a href="/harness">Harness</a></nav></header>
+<main class="page">
+  <div class="actions">
+    <section><h1>Chart benchmark</h1><p>100,000 one-minute candles · 2,000 in view · one isolated frame at a time</p></section>
+    <div class="spacer"></div><button class="primary" id="run">Run benchmark</button>
+  </div>
+  <div class="table"><table>
+    <thead><tr><th>Renderer</th><th>Bundle<br>KB</th><th>First candle<br>ms</th><th>Build &amp; paint<br>ms</th><th>Pan<br>FPS</th><th>Worst frame<br>ms</th><th>Tick → frame<br>ms</th><th>20× destroy<br>residuals</th><th>DOM / global<br>series</th></tr></thead>
+    <tbody id="scores"></tbody>
+  </table></div>
+  <div class="actions feedback"><span id="source">Waiting to load the shared dataset</span><span class="spacer"></span><b id="stage">Ready</b></div>
+  <div id="runner"></div>
+  <details><summary>How the test works</summary>
+    <p>One BTC/USD snapshot seeds a deterministic resampling of 95,000 preceding bars. The last 5,000 are left intact. Each renderer receives its own copy. Keep this tab visible. CDN load or history failures are reported separately.</p>
+    <p>Sizes are decoded JavaScript bytes divided by 1,024. First candle uses a single bar. Build measures a fresh 100k mount including format conversion. Both wait two animation frames as a paint proxy. The pan sweeps 120 steps. Tick time is the median of 15 updates to the last visible candle through the next frame callback.</p>
+    <p>Residuals count observed listener, timer, frame, observer and host-child registrations after 20 short mounts. The series check looks for large arrays on DOM nodes and window properties. Neither measures retained heap. uPlot uses a custom candle hook. Styling and indicator costs differ.</p>
+    <p>Comparison engines load here only. <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">Lightweight Charts™ by TradingView</a> and <a href="https://github.com/leeoniya/uPlot" target="_blank" rel="noreferrer">uPlot</a>.</p>
+  </details>
+</main>
+<script type="module" src="/bench.js"></script>
+</body></html>
